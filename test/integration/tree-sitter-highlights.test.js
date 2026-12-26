@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 const { Point } = require("lumine");
 
-const highlightsPath = path.join(__dirname, "..", "grammars", "cmake-highlights.scm");
+const highlightsPath = path.join(__dirname, "../..", "grammars", "cmake-highlights.scm");
 
 describe("CMake Tree-sitter highlights", () => {
   let editor;
@@ -25,7 +27,7 @@ describe("CMake Tree-sitter highlights", () => {
     const line = editor.lineTextForBufferRow(row);
     let column = -1;
     for (let index = 0; index <= occurrence; index++) column = line.indexOf(text, column + 1);
-    expect(column).not.toBe(-1);
+    assert.notEqual(column, -1);
     return editor.scopeDescriptorForBufferPosition([row, column]).getScopesArray();
   }
 
@@ -54,24 +56,24 @@ if(NAME AND OTHER)
 endif()
 custom(alpha beta)`);
 
-    expect(scopesAt(0, "build")).toContain("entity.name.function.cmake");
-    expect(scopesAt(0, "target")).toContain("variable.parameter.cmake");
-    expect(scopesAt(2, "run")).toContain("entity.name.function.macro.cmake");
-    expect(scopesAt(2, "argument")).toContain("variable.parameter.cmake");
-    expect(scopesAt(4, "NAME")).toContain("variable.other.cmake");
-    expect(scopesAt(4, "CACHE")).toContain("storage.modifier.cmake");
-    expect(scopesAt(4, "STRING")).toContain("support.type.cmake");
-    expect(scopesAt(5, "CACHE")).toContain("storage.modifier.cmake");
-    expect(scopesAt(6, "ITEMS")).toContain("variable.other.cmake");
-    expect(scopesAt(7, "ITEM_COUNT")).toContain("variable.other.cmake");
-    expect(scopesAt(8, "OUTPUT", 1)).toContain("variable.other.cmake");
-    expect(scopesAt(9, "AND")).toContain("keyword.operator.word.cmake");
-    expect(scopesAt(11, "alpha")).toContain("constant.other.cmake");
+    assert.ok(scopesAt(0, "build").includes("entity.name.function.cmake"));
+    assert.ok(scopesAt(0, "target").includes("variable.parameter.cmake"));
+    assert.ok(scopesAt(2, "run").includes("entity.name.function.macro.cmake"));
+    assert.ok(scopesAt(2, "argument").includes("variable.parameter.cmake"));
+    assert.ok(scopesAt(4, "NAME").includes("variable.other.cmake"));
+    assert.ok(scopesAt(4, "CACHE").includes("storage.modifier.cmake"));
+    assert.ok(scopesAt(4, "STRING").includes("support.type.cmake"));
+    assert.ok(scopesAt(5, "CACHE").includes("storage.modifier.cmake"));
+    assert.ok(scopesAt(6, "ITEMS").includes("variable.other.cmake"));
+    assert.ok(scopesAt(7, "ITEM_COUNT").includes("variable.other.cmake"));
+    assert.ok(scopesAt(8, "OUTPUT", 1).includes("variable.other.cmake"));
+    assert.ok(scopesAt(9, "AND").includes("keyword.operator.word.cmake"));
+    assert.ok(scopesAt(11, "alpha").includes("constant.other.cmake"));
   });
 
   it("keeps a 6000-row normal command leaf-rooted and local", async () => {
     const querySource = fs.readFileSync(highlightsPath, "utf8");
-    expect(querySource).not.toMatch(/\(normal_command\s*\n(?:[^\n]*\n){0,4}\s*\(argument_list/);
+    assert.doesNotMatch(querySource, /\(normal_command\s*\n(?:[^\n]*\n){0,4}\s*\(argument_list/);
 
     await setUp(
       ["custom(", ...Array.from({ length: 6000 }, (_, index) => `  value_${index}`), ")"].join(
@@ -79,12 +81,13 @@ custom(alpha beta)`);
       ),
     );
     const captures = await rawCaptures(3000, 3006);
-    expect(captures.length).toBeLessThanOrEqual(64);
-    expect(
+    assert.ok(captures.length <= 64);
+    assert.equal(
       captures.every(
         (capture) =>
           capture.node.startPosition.row >= 3000 && capture.node.startPosition.row < 3006,
       ),
-    ).toBe(true);
+      true,
+    );
   });
 });

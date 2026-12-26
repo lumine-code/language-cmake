@@ -1,8 +1,10 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
 const fs = require("fs");
 const path = require("path");
 
 const packagePath = (name) => {
-  const sibling = path.resolve(__dirname, "..", "..", name);
+  const sibling = path.resolve(__dirname, "../../..", name);
   return fs.existsSync(sibling) ? sibling : name;
 };
 
@@ -22,20 +24,27 @@ describe("CMake static annotations", () => {
       const annotations = mode
         .getAllInjectionLayers()
         .filter((layer) => ["text.hyperlink", "text.todo"].includes(layer.grammar.scopeName));
-      expect(annotations.length).toBe(4);
-      expect(annotations.every((layer) => layer.injectionPoint.patternIndex !== undefined)).toBe(
+      assert.equal(annotations.length, 4);
+      assert.equal(
+        annotations.every((layer) => layer.injectionPoint.patternIndex !== undefined),
         true,
       );
       for (const needle of ["TODO", "FIXME"]) {
         const position = editor.getBuffer().positionForCharacterIndex(text.indexOf(needle));
-        expect(editor.scopeDescriptorForBufferPosition(position).getScopesArray()).toContain(
-          "storage.type.class.todo",
+        assert.ok(
+          editor
+            .scopeDescriptorForBufferPosition(position)
+            .getScopesArray()
+            .includes("storage.type.class.todo"),
         );
       }
       for (const needle of ["https://example.com/line", "https://example.com/block"]) {
         const position = editor.getBuffer().positionForCharacterIndex(text.indexOf(needle));
-        expect(editor.scopeDescriptorForBufferPosition(position).getScopesArray()).toContain(
-          "markup.underline.link.hyperlink",
+        assert.ok(
+          editor
+            .scopeDescriptorForBufferPosition(position)
+            .getScopesArray()
+            .includes("markup.underline.link.hyperlink"),
         );
       }
     } finally {
